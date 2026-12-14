@@ -1,33 +1,22 @@
 Project Title: Task Manager Web Application (CCS112 - Prelim Laboratory 2)
 Selected Domain: Task or Event Manager
 Database Name: task_manager_db
-Scope: Full CRUD Operations (CREATE, READ, UPDATE, DELETE)
+Scope: CREATE, READ, UPDATE, and DELETE (Full CRUD)
 
 Setup Instructions:
-1. Install and open XAMPP Control Panel, then start Apache and MySQL.
-2. Place the "task-manager" project folder inside C:\xampp\htdocs\.
+1. Install and open XAMPP. Start Apache and MySQL.
+2. Copy the "task-manager" folder into C:\xampp\htdocs\.
 3. Open http://localhost/phpmyadmin in your browser.
-4. Click the "Import" tab (or the "SQL" tab) and execute database/project.sql to create the task_manager_db database, the tasks table, and sample records.
-5. Verify the database connection settings in db.php (default XAMPP credentials: host=localhost, dbname=task_manager_db, username=root, password=empty).
+4. Click "Import" (or the "SQL" tab) and run database/project.sql to create the database, table, and sample records.
+5. Check the database credentials in db.php (default: host=localhost, user=root, password=empty).
 
-How to Run All 4 CRUD Operations:
-1. READ (View Tasks):
-   - Open http://localhost/task-manager/index.php in your browser.
-   - All saved tasks are displayed in a responsive table ordered by creation date (newest first), along with priority/status badges and Edit/Delete action buttons.
-2. CREATE (Add New Task):
-   - Click "+ Add New Task" (or go to http://localhost/task-manager/create.php).
-   - Fill out Task Title, Description, Priority, Due Date, and Status, then click "Save Task".
-   - Valid submissions are inserted into MySQL and redirect back to index.php with a confirmation alert.
-3. UPDATE (Edit Task):
-   - Click the "Edit" button on any task row to open edit.php?id=<id>.
-   - The form loads pre-filled with the task's current values while keeping the primary key (id) non-editable.
-   - Modify the fields and click "Update Task". Server-side validation checks all inputs before updating the record and redirecting to index.php with an update confirmation alert.
-   - Navigating to an invalid or nonexistent ID (e.g., edit.php?id=9999) safely displays a "Task not found or invalid task ID." message without exposing errors.
-4. DELETE (Remove Task):
-   - Click the "Delete" button on any task row.
-   - A JavaScript confirmation dialog prompts you to confirm before submitting. Clicking "Cancel" leaves the record untouched; clicking "OK" submits a POST request to delete.php, removes only the selected task, and redirects to index.php with a deletion confirmation alert.
+How to Run:
+1. Open your browser and go to http://localhost/task-manager/index.php to view all saved tasks (READ).
+2. Click "+ Add New Task" to open create.php and add a new task (CREATE).
+3. Click "Edit" on any task to open edit.php, modify the pre-filled fields, and click "Update Task" (UPDATE).
+4. Click "Delete" on any task and confirm the prompt to remove that record (DELETE).
 
-Record Identification & Security (Primary Key + PDO Prepared Statements):
-- Every task in the `tasks` table is uniquely identified by its auto-increment primary key (`id`).
-- For UPDATE (`edit.php`), the selected task's `id` is passed via the Edit link (`edit.php?id=<id>`), validated with `FILTER_VALIDATE_INT`, fetched via a prepared SELECT (`WHERE id = :id`), and stored in a non-editable hidden input (`<input type="hidden" name="id">`) for the POST submission. The update query executes a PDO prepared statement (`UPDATE tasks SET ... WHERE id = :id`) so only the targeted record is modified and SQL injection is prevented.
-- For DELETE (`delete.php`), each row uses an HTML `<form method="POST" action="delete.php">` with a hidden `id` input rather than an unsafe GET link. `delete.php` strictly enforces `POST` requests, validates `id` as a positive integer, confirms the record exists, and executes a PDO prepared statement (`DELETE FROM tasks WHERE id = :id`) to safely delete only the chosen record.
+Notes on Update and Delete:
+- Each task is identified by its primary key (id) from the tasks table.
+- When editing a task, edit.php validates the id, loads the existing record, keeps the id in a hidden field so it cannot be changed, and saves updates via POST using a PDO prepared statement (WHERE id = :id).
+- When deleting a task, index.php submits the task id through a POST form after a confirmation prompt, and delete.php removes only that record using a PDO prepared statement (WHERE id = :id).
